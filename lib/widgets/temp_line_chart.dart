@@ -21,10 +21,13 @@ class TempLineChartWidget extends StatelessWidget {
   }
 
   Widget _bottomTitleWidget(double value, TitleMeta meta) {
+    if (value != value.roundToDouble()) {
+      return const SizedBox.shrink();
+    }
     const style = TextStyle(fontSize: 12);
-    final index = value.toInt();
+    final index = value.round();
     final String text;
-    if (index < 0 || index > points.length - 3) {
+    if (index < 0 || index >= points.length || index > points.length - 3) {
       // Blank the last few labels so the chart is not cramped.
       text = "";
     } else {
@@ -101,7 +104,10 @@ class TempLineChartWidget extends StatelessWidget {
               bottom: 5,
             ),
             child: LineChart(
+              duration: Duration.zero,
               LineChartData(
+                minX: 0,
+                maxX: (points.length - 1).toDouble(),
                 lineBarsData: [
                   LineChartBarData(
                     spots: _spots((p) => p.temp),
